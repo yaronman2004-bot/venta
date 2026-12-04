@@ -1,16 +1,13 @@
 // GET /api/me — who is signed in and which games they own.
-const { firebase, requireUser, json, fail } = require("../lib/venta");
+const { requireUser, stores, getUser, json, fail } = require("../lib/venta");
 
 exports.handler = async (event) => {
   try {
     const user = await requireUser(event);
-    const snap = await firebase().firestore().collection("users").doc(user.uid).get();
-    const d = snap.exists ? snap.data() : {};
-    return json(200, {
-      uid: user.uid, email: user.email || "", name: user.name || d.name || "",
-      owned: d.owned || {}
-    });
+    const d = await getUser(stores(event), user.uid);
+    return json(200, { uid: user.uid, email: user.email, name: user.name || d.name || "", owned: d.owned || {} });
   } catch (err) {
+    console.error(err);
     return fail(err);
   }
 };

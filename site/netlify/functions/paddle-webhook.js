@@ -1,7 +1,7 @@
 // POST /api/paddle-webhook — Paddle calls this after a payment.
 // Only here (signature-checked) is a game marked as owned.
 const crypto = require("crypto");
-const { firebase, json } = require("../lib/venta");
+const { stores, updateUser, json } = require("../lib/venta");
 
 function verify(raw, header, secret) {
   // Paddle-Signature: ts=1671552777;h1=eb4d0dc8...
@@ -19,29 +19,28 @@ exports.handler = async (event) => {
   if (!verify(raw, sig, process.env.PADDLE_WEBHOOK_SECRET)) return json(400, { error: "Bad signature" });
 
   const evt = JSON.parse(raw);
-  const db = firebase().firestore();
+  const s = stores(event);
 
   if (evt.event_type === "transaction.completed" || evt.event_type === "transaction.paid") {
     const t = evt.data;
     const cd = t.custom_data || {};
     if (cd.uid && cd.product) {
-      await db.collection("users").doc(cd.uid).set({ owned: { [cd.product]: true } }, { merge: true });
-      await db.collection("purchases").doc(t.id).set({
+      await updateUser(s, cd.uid, { owned: { [cd.product]: true } });
+      await s.purchases.setJSON(t.id, {
         uid: cd.uid, product: cd.product, status: t.status,
         total: t.details && t.details.totals ? t.details.totals.grand_total : null,
-        currency: t.currency_code || "", paidAt: new Date()
-      }, { merge: true });
+        currency: t.currency_code || "", paidAt: new Date().toISOString()
+      });
     }
   }
 
   // Refund approved in Paddle → take the game back
   if ((evt.event_type === "adjustment.created" || evt.event_type === "adjustment.updated")
       && evt.data.action === "refund" && evt.data.status === "approved") {
-    const p = await db.collection("purchases").doc(evt.data.transaction_id).get();
-    if (p.exists) {
-      const { uid, product } = p.data();
-      await db.collection("users").doc(uid).set({ owned: { [product]: false } }, { merge: true });
-      await p.ref.set({ status: "refunded" }, { merge: true });
+    const p = await s.purchases.get(evt.data.transaction_id, { type: "json" });
+    if (p) {
+      await updateUser(s, p.uid, { owned: { [p.product]: false } });
+      await s.purchases.setJSON(evt.data.transaction_id, { ...p, status: "refunded" });
     }
   }
   return json(200, { received: true });

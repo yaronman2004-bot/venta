@@ -1,7 +1,7 @@
 // POST /api/checkout  { product: "five-oclock" }
 // Creates a Paddle transaction for the signed-in player and returns the payment page URL.
 // The card is entered in Paddle's secure checkout — card details never touch VENTA.
-const { firebase, requireUser, json, fail, PRODUCTS, siteUrl, paddleApi } = require("../lib/venta");
+const { requireUser, stores, getUser, json, fail, PRODUCTS, siteUrl, paddleApi } = require("../lib/venta");
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { error: "POST only" });
@@ -11,8 +11,8 @@ exports.handler = async (event) => {
     const p = PRODUCTS[product];
     if (!p) return json(400, { error: "Unknown product" });
 
-    const snap = await firebase().firestore().collection("users").doc(user.uid).get();
-    if (snap.exists && (snap.data().owned || {})[product]) return json(409, { error: "You already own this game" });
+    if (((await getUser(stores(event), user.uid)).owned || {})[product]) return json(409, { error: "You already own this game" });
+    if (!process.env.PADDLE_API_KEY || !process.env[p.priceEnv]) return json(503, { error: "Payments aren't set up yet" });
 
     const r = await fetch(`${paddleApi()}/transactions`, {
       method: "POST",
