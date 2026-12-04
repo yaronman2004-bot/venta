@@ -1,0 +1,53 @@
+# Builds VENTA-Setup.exe on GitHub's Windows machines.
+# How to use: on GitHub open Releases → "Draft a new release" → tag v1.0.0 → Publish.
+# A few minutes later VENTA-Setup.exe is attached to that release, and
+# https://github.com/<you>/<repo>/releases/latest/download/VENTA-Setup.exe always points to the newest one.
+name: Build VENTA launcher
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set version from release tag
+        if: github.event_name == 'release'
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          npm version "$V" --no-git-tag-version --allow-same-version
+          node -e "const f='config.json',c=require('./'+f);c.launcherVersion='$V';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+
+      - name: Install
+        run: npm install
+
+      - name: Build installer
+        run: npx electron-builder --win --publish never
+
+      - name: Attach to release
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/VENTA-Setup.exe --clobber
+
+      - name: Keep a copy (manual runs)
+        uses: actions/upload-artifact@v4
+        with:
+          name: VENTA-Setup
+          path: launcher/dist/VENTA-Setup.exe
