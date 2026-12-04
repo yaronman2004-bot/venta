@@ -1,0 +1,14 @@
+# Netlify: the website + the VENTA API live in the "site" folder
+[build]
+  base = "site"
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# nice API paths: /api/checkout -> /.netlify/functions/checkout
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200

@@ -1,0 +1,45 @@
+{
+  "name": "venta-launcher",
+  "productName": "VENTA",
+  "version": "1.0.0",
+  "description": "VENTA game launcher for FIVE O'CLOCK and KILL ENGINE",
+  "main": "main.js",
+  "author": "Your Studio",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.yourstudio.venta",
+    "productName": "VENTA",
+    "files": [
+      "main.js",
+      "preload.js",
+      "auth.js",
+      "config.json",
+      "app/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "VENTA"
+    },
+    "artifactName": "VENTA-Setup.${ext}",
+    "protocols": [
+      {
+        "name": "VENTA",
+        "schemes": [
+          "venta"
+        ]
+      }
+    ]
+  }
+}

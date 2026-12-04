@@ -1,0 +1,19 @@
+{
+  "launcher": {
+    "version": "1.0.0",
+    "url": "https://github.com/yaronman2004-bot/venta/releases/latest/download/VENTA-Setup.exe",
+    "notes": "First release"
+  },
+  "game": {
+    "version": "1.0.0",
+    "url": "https://YOUR-SITE.com/downloads/FiveOClock-1.0.0.zip",
+    "size": "18.4 GB",
+    "notes": "Launch version of FIVE O'CLOCK"
+  },
+  "engine": {
+    "version": "5.2.1",
+    "url": "https://YOUR-SITE.com/downloads/KillEngine-5.2.1.zip",
+    "size": "34.7 GB",
+    "notes": "KILL ENGINE 5.2.1"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "venta-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "VENTA website + API (accounts, welcome email, Paddle payments)",
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

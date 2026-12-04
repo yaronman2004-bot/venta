@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VENTA — Download</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a game platform's download site — confident, dark, one big button.
+   IDEA: the launcher's own storefront spilled onto the web; the app window is the hero picture.
+   PICTURE: a drawn VENTA window showing FIVE O'CLOCK at dusk, floating over an ember glow.
+   COLOUR and TYPE: near-black, white ink, launcher blue for actions, ember orange from the game; Oxanium titles, Inter body.
+   LAYOUT: nav, hero with download, two product cards, three steps, updates band, requirements, footer. */
+:root{color-scheme:dark;--bg:#0c0c10;--card:#17171d;--card2:#202028;--line:#2a2a34;--ink:#f5f5f7;--mute:#a3a3b0;--blue:#2b7fff;--blueH:#4a92ff;--ember:#ff7a2f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oxanium,Inter,sans-serif;line-height:1.06;margin:0;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:10px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s}
+.btn.pri{background:var(--blue);color:#fff}.btn.pri:hover{background:var(--blueH)}
+.btn.sec{background:var(--card2)}.btn.sec:hover{background:#2c2c36}
+a:focus-visible{outline:2px solid var(--blueH);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:rgba(12,12,16,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Oxanium;font-weight:800;font-size:20px;text-decoration:none}
+nav .links{display:flex;gap:22px;color:var(--mute);font-weight:500}
+nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
+nav .btn{margin-left:auto;min-height:40px;padding:0 18px}
+@media(max-width:700px){nav .links{display:none}}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h24v18l-12 6-12-6z" fill="#f5f5f7"/><path d="M10 9l6 12 6-12" stroke="#0c0c10" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>VENTA</a>
+  <div class="links"><a href="#games">Games</a><a href="#how">How it works</a><a href="#updates">Updates</a><a href="#req">Requirements</a></div>
+  <a class="btn pri dl" href="downloads/VENTA-Setup.exe">Download</a>
+</div></nav>
+
+<style>
+.hero{position:relative;padding:clamp(40px,7vw,96px) 0 clamp(40px,6vw,80px);background:radial-gradient(60% 70% at 78% 45%,rgba(255,122,47,.28),transparent 70%),radial-gradient(40% 50% at 20% 100%,rgba(43,127,255,.18),transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,6vw,64px)}
+.hero p{color:#cfcfd8;font-size:18px;max-width:44ch;margin:18px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cta .btn.pri{min-height:56px;padding:0 30px;font-size:17px}
+.small{font-size:13px;color:var(--mute);margin-top:14px}
+.shot{width:100%;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <h1>Play FIVE O'CLOCK. Build with KILL ENGINE.</h1>
+    <p>VENTA is the home of our games and tools. Install it once — it downloads, installs and keeps everything up to date for you.</p>
+    <div class="cta">
+      <a class="btn pri dl" href="downloads/VENTA-Setup.exe"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM11.5 4.4L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.4z"/></svg>Download for Windows</a>
+      <a class="btn sec" href="#games">See the games</a>
+    </div>
+    <div class="small">Free · Windows 10/11 64-bit · <span id="ver">VENTA 1.0.0</span></div>
+  </div>
+  <svg class="shot" viewBox="0 0 640 420" role="img" aria-label="The VENTA launcher showing FIVE O'CLOCK">
+    <defs>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f22"/><stop offset=".6" stop-color="#b8401c"/><stop offset="1" stop-color="#ffb057"/></linearGradient>
+      <radialGradient id="sn" cx=".72" cy=".7" r=".4"><stop offset="0" stop-color="#fff2c4"/><stop offset=".35" stop-color="#ffb057" stop-opacity=".7"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient>
+      <clipPath id="hc"><rect x="150" y="70" width="470" height="210" rx="10"/></clipPath>
+    </defs>
+    <rect width="640" height="420" rx="14" fill="#101014" stroke="#2e2e38"/>
+    <rect width="640" height="36" rx="14" fill="#18181d"/><rect y="22" width="640" height="14" fill="#18181d"/>
+    <circle cx="20" cy="18" r="5" fill="#3a3a45"/><circle cx="38" cy="18" r="5" fill="#3a3a45"/><circle cx="56" cy="18" r="5" fill="#3a3a45"/>
+    <rect x="0" y="36" width="130" height="384" fill="#18181d"/>
+    <path d="M18 54h16v12l-8 4-8-4z" fill="#f5f5f7"/><text x="42" y="66" font-family="Oxanium" font-weight="800" font-size="13" fill="#f5f5f7">VENTA</text>
+    <g font-family="Inter" font-size="11" fill="#a1a1ad"><rect x="10" y="88" width="110" height="26" rx="6" fill="#2a2a33"/><text x="22" y="105" fill="#f5f5f7">Store</text><text x="22" y="135">Library</text><text x="22" y="163">Engine</text><text x="22" y="191">Downloads</text><text x="22" y="219">Settings</text></g>
+    <rect x="150" y="46" width="180" height="16" rx="8" fill="#202027"/>
+    <g clip-path="url(#hc)">
+      <rect x="150" y="70" width="470" height="210" fill="url(#sk)"/><rect x="150" y="70" width="470" height="210" fill="url(#sn)"/>
+      <path d="M150 210 L230 160 L300 195 L380 140 L450 185 L520 130 L620 170 V280 H150Z" fill="#4a1c28"/>
+      <path d="M150 250 L240 215 L330 240 L420 205 L520 245 L620 225 V280 H150Z" fill="#160709"/>
+      <rect x="150" y="70" width="260" height="210" fill="url(#fade)" opacity=".9"/>
+      <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#0a0604"/><stop offset="1" stop-color="#0a0604" stop-opacity="0"/></linearGradient>
+    </g>
+    <text x="172" y="190" font-family="Oxanium" font-weight="800" font-size="30" fill="#fff">FIVE O'CLOCK</text>
+    <text x="172" y="214" font-family="Inter" font-size="11" fill="#e4dcd6">Action RPG · Built on KILL ENGINE</text>
+    <text x="172" y="250" font-family="Inter" font-weight="700" font-size="16" fill="#fff">$33.00</text>
+    <rect x="236" y="234" width="80" height="26" rx="6" fill="#2b7fff"/><text x="276" y="251" text-anchor="middle" font-family="Inter" font-weight="600" font-size="11" fill="#fff">Buy now</text>
+    <g font-family="Inter" font-size="10" fill="#a1a1ad">
+      <rect x="150" y="296" width="226" height="104" rx="10" fill="#202027"/><text x="166" y="320" fill="#f5f5f7" font-weight="600">Updating FIVE O'CLOCK</text><text x="166" y="338">v1.1.0 · 62% · 48 MB/s</text>
+      <rect x="166" y="350" width="194" height="6" rx="3" fill="#33333d"/><rect x="166" y="350" width="120" height="6" rx="3" fill="#2b7fff"/>
+      <rect x="394" y="296" width="226" height="104" rx="10" fill="#202027"/><path d="M414 318 l14 -8 14 8 -14 8z" fill="#5d8bff"/><path d="M414 318 v16 l14 8 v-16z" fill="#2b55c9"/><path d="M442 318 v16 l-14 8 v-16z" fill="#1a3a96"/>
+      <text x="456" y="324" fill="#f5f5f7" font-weight="600">KILL ENGINE 5.2.1</text><text x="456" y="340">Installed · Up to date</text>
+      <rect x="414" y="360" width="76" height="24" rx="6" fill="#2fd27a"/><text x="452" y="376" text-anchor="middle" fill="#06210f" font-weight="700">▶ Launch</text>
+    </g>
+  </svg>
+</div></header>
+
+<style>
+.band{padding:clamp(40px,6vw,80px) 0}
+.band h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
+.lead{color:var(--mute);max-width:60ch;margin:0 0 30px}
+.prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.prod .art{height:200px}
+.prod .b{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.prod h3{font-size:26px}
+.prod p{color:var(--mute);margin:0}
+.prod .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+.price{font-size:24px;font-weight:700;white-space:nowrap}
+.tagl{font-size:12px;font-weight:600;color:var(--ember)}
+</style>
+<section class="band" id="games"><div class="wrap">
+  <h2>On VENTA</h2>
+  <p class="lead">Buy the game, grab the engine for free — both install and update from the launcher.</p>
+  <div class="prods">
+    <article class="prod">
+      <svg class="art" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="200" fill="url(#sk)"/><rect width="600" height="200" fill="url(#sn)"/><path d="M0 130 L90 90 L170 120 L260 70 L340 110 L430 60 L600 100 V200 H0Z" fill="#4a1c28"/><path d="M0 170 L120 140 L240 165 L360 135 L480 168 L600 150 V200 H0Z" fill="#160709"/><path d="M425 200 L440 90 L448 60 L456 90 L470 200Z" fill="#0c0405"/><circle cx="448" cy="48" r="8" fill="#fff2c4"/></svg>
+      <div class="b"><span class="tagl">Action RPG</span><h3>FIVE O'CLOCK</h3><p>Climb the burning spire, master fire-forged weapons and reclaim a world swallowed by ash.</p>
+        <div class="row"><span class="price">$33.00 <small style="font-size:13px;color:var(--mute);font-weight:500">USD</small></span><a class="btn pri dl" href="downloads/VENTA-Setup.exe">Get it on VENTA</a></div></div>
+    </article>
+    <article class="prod">
+      <svg class="art" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="200" fill="#0d1530"/><circle cx="460" cy="70" r="160" fill="#1d3f8a" opacity=".55"/><g transform="translate(400 30) scale(.7)"><path d="M100 20 L170 60 L100 100 L30 60Z" fill="#5d8bff"/><path d="M30 60 L100 100 L100 180 L30 140Z" fill="#2b55c9"/><path d="M170 60 L100 100 L100 180 L170 140Z" fill="#1a3a96"/></g><g stroke="#2b55c9" stroke-opacity=".35"><path d="M0 150H360M0 120H300M0 180H380M60 100V200M140 100V200M220 100V200M300 100V200"/></g></svg>
+      <div class="b"><span class="tagl" style="color:#7fa8ff">Game engine</span><h3>KILL ENGINE</h3><p>The engine behind FIVE O'CLOCK. Build, iterate and ship your own worlds.</p>
+        <div class="row"><span class="price">Free</span><a class="btn sec dl" href="downloads/VENTA-Setup.exe">Get it on VENTA</a></div></div>
+    </article>
+  </div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.step{background:var(--card);border-radius:14px;padding:24px}
+.step .n{width:40px;height:40px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-family:Oxanium;font-weight:800;margin-bottom:14px}
+.step h3{font-size:20px;margin-bottom:6px}
+.step p{color:var(--mute);margin:0}
+.upd{background:linear-gradient(120deg,#1a0d08,#2a1208 50%,#101014);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.upd .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.upd ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.upd li{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.upd li b{display:block}
+.upd li span{color:var(--mute);font-size:14px}
+@media(max-width:800px){.upd .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band" id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="lead">Three steps from this page to playing.</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Install VENTA</h3><p>Download VENTA-Setup.exe and run it. Takes under a minute.</p></div>
+    <div class="step"><div class="n">2</div><h3>Get your games</h3><p>Buy FIVE O'CLOCK for $33 or grab KILL ENGINE for free in the VENTA store.</p></div>
+    <div class="step"><div class="n">3</div><h3>Install &amp; play</h3><p>Press Install — VENTA downloads it, sets it up, and the Launch button appears.</p></div>
+  </div>
+</div></section>
+
+<section class="band upd" id="updates"><div class="wrap">
+  <div><h2>Always up to date</h2><p class="lead" style="margin:10px 0 0">When we release a new version, VENTA notices and updates the game or engine for you. Your current version keeps working until the new one is fully installed.</p></div>
+  <ul>
+    <li><b>Automatic updates</b><span>On by default — turn off in Settings to update by hand.</span></li>
+    <li><b>One-click Update button</b><span>Shows on the game and engine whenever a new version is out.</span></li>
+    <li><b>Launcher updates too</b><span>VENTA tells you when a new launcher version is ready.</span></li>
+  </ul>
+</div></section>
+
+<style>
+.req table{width:100%;border-collapse:collapse;font-size:15px}
+.req th,.req td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+.req thead th{color:var(--mute);font-weight:500}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td,.stack th{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack th{padding-inline-start:0}}
+</style>
+<section class="band req" id="req"><div class="wrap">
+  <h2>System requirements</h2>
+  <p class="lead">For FIVE O'CLOCK. The VENTA launcher itself runs on any Windows 10/11 64-bit PC.</p>
+  <table class="stack"><thead><tr><th></th><th>Minimum</th><th>Recommended</th></tr></thead><tbody>
+    <tr><th>OS</th><td data-l="Minimum">Windows 10 64-bit</td><td data-l="Recommended">Windows 11 64-bit</td></tr>
+    <tr><th>CPU</th><td data-l="Minimum">Intel i5-8400 / Ryzen 5 2600</td><td data-l="Recommended">Intel i7-10700 / Ryzen 7 3700X</td></tr>
+    <tr><th>Memory</th><td data-l="Minimum">8 GB RAM</td><td data-l="Recommended">16 GB RAM</td></tr>
+    <tr><th>GPU</th><td data-l="Minimum">GTX 1060 6GB / RX 580</td><td data-l="Recommended">RTX 3060 / RX 6700 XT</td></tr>
+    <tr><th>Storage</th><td data-l="Minimum">20 GB SSD</td><td data-l="Recommended">20 GB NVMe SSD</td></tr>
+  </tbody></table>
+  <div class="cta" style="margin-top:32px"><a class="btn pri dl" href="downloads/VENTA-Setup.exe">Download VENTA for Windows</a></div>
+</div></section>
+
+<footer><div class="wrap"><span>© <span id="yr"></span> Your Studio · VENTA</span><span>FIVE O'CLOCK · KILL ENGINE</span></div></footer>
+
+<script>
+{
+  // EDIT: where your installer lives (GitHub Releases, your server, etc.)
+  const SETUP_URL = "https://github.com/yaronman2004-bot/venta/releases/latest/download/VENTA-Setup.exe";
+  const VERSION = "1.0.0";
+  document.querySelectorAll("a.dl").forEach(a => a.href = SETUP_URL);
+  document.getElementById("ver").textContent = "VENTA " + VERSION;
+  document.getElementById("yr").textContent = new Date().getFullYear();
+}
+</script>
+</body>
+</html>

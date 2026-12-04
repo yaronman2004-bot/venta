@@ -1,0 +1,16 @@
+{
+  "apiBase": "https://YOUR-SITE.netlify.app",
+  "firebaseApiKey": "YOUR_FIREBASE_API_KEY",
+  "manifestUrl": "https://YOUR-SITE.netlify.app/manifest.json",
+  "launcherVersion": "1.0.0",
+  "game": {
+    "folder": "FIVE O'CLOCK",
+    "exeName": "FiveOClock.exe",
+    "args": []
+  },
+  "engine": {
+    "folder": "KILL ENGINE",
+    "exeName": "KillEngine.exe",
+    "args": []
+  }
+}

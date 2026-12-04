@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VENTA Launcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped desktop game launcher, quiet chrome, loud game art.
+   IDEA: a storefront + library app like the big PC launchers, under its own brand.
+   PICTURE: a full-bleed painted hero for the game, drawn in SVG.
+   COLOUR and TYPE: near-black chrome, white ink, one launcher blue, ember orange in the game art; Oxanium for titles, Inter for UI.
+   LAYOUT: fixed left rail, top bar, scrolling main view; rail becomes a bottom bar under 760px. */
+:root{color-scheme:dark;--bg:#101014;--rail:#18181d;--card:#202027;--card2:#2a2a33;--line:#2e2e38;--ink:#f5f5f7;--mute:#a1a1ad;--blue:#2b7fff;--blueH:#4a92ff;--ok:#2fd27a;--ember:#ff7a2f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blueH);outline-offset:2px}
+h1,h2,h3{font-family:Oxanium,Inter,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:8px;font-weight:600;white-space:nowrap;transition:background .15s}
+.btn.pri{background:var(--blue);color:#fff}.btn.pri:hover{background:var(--blueH)}
+.btn.sec{background:var(--card2)}.btn.sec:hover{background:#363642}
+.btn.okb{background:var(--ok);color:#06210f}
+.btn[disabled]{opacity:.5;cursor:default}
+a.btn{text-decoration:none}
+@keyframes pulse{from{margin-left:0}to{margin-left:65%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);height:100vh}
+.rail{background:var(--rail);display:flex;flex-direction:column;padding:18px 12px;gap:4px;border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 20px}
+.brand b{font-family:Oxanium;font-size:19px;letter-spacing:.02em}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--mute);font-weight:500;text-align:left;width:100%}
+.nav svg{width:20px;height:20px;flex:none}
+.nav:hover{background:#22222a;color:var(--ink)}
+.nav.on{background:#2a2a33;color:var(--ink)}
+.nav .dot{margin-left:auto;font-size:12px;background:var(--blue);color:#fff;border-radius:99px;padding:0 7px;display:none}
+.rail .sep{height:1px;background:var(--line);margin:12px 6px}
+.rail .quick{font-size:13px;color:var(--mute);padding:4px 12px}
+.main{display:flex;flex-direction:column;min-height:0}
+.top{display:flex;align-items:center;gap:14px;padding:14px clamp(16px,3vw,36px);border-bottom:1px solid var(--line)}
+.search{flex:1;max-width:340px;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:0 14px;height:40px;color:var(--mute)}
+.search input{flex:1;background:none;border:0;color:var(--ink);font:16px Inter;outline:none}
+.tabs{display:flex;gap:18px;font-weight:500}
+.tabs span{color:var(--mute)}.tabs span.on{color:var(--ink)}
+.user{margin-left:auto;display:flex;align-items:center;gap:12px}
+.wallet{font-size:13px;color:var(--mute)}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ff7a2f,#7a2fff);display:grid;place-items:center;font-weight:700;font-size:14px}
+.view{flex:1;overflow:auto;padding:clamp(16px,3vw,36px)}
+.page{display:none;max-width:1240px;margin:0 auto}.page.on{display:block}
+@media(max-width:760px){
+ .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .rail{order:2;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--line);justify-content:space-around}
+ .brand,.rail .sep,.rail .quick,#qlist{display:none}
+ .nav{flex-direction:column;gap:2px;font-size:11px;padding:6px;justify-content:center;width:auto}
+ .tabs{display:none}.search{max-width:none}.wallet{display:none}
+}
+</style>
+<div class="app">
+<nav class="rail" aria-label="Main">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h24v18l-12 6-12-6z" fill="#f5f5f7"/><path d="M10 9l6 12 6-12" stroke="#101014" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+    <b>VENTA</b>
+  </div>
+  <button class="nav on" data-go="store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg>Store</button>
+  <button class="nav" data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Library</button>
+  <button class="nav" data-go="engine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>Engine</button>
+  <button class="nav" data-go="downloads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Downloads<span class="dot" id="dlDot">1</span></button>
+  <button class="nav" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>Settings</button>
+  <div class="sep"></div>
+  <div class="quick">Quick launch</div>
+  <div id="qlist"></div>
+</nav>
+
+<div class="main">
+  <header class="top">
+    <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Search store" aria-label="Search store"></label>
+    <div class="tabs"><span class="on">Discover</span><span>Browse</span><span>News</span></div>
+    <div class="user"><span id="updBanner"></span><span class="wallet" id="wallet"></span><button class="av" id="avBtn" title="Account" aria-haspopup="true">P</button><div class="acct" id="acct" hidden></div></div>
+  </header>
+  <main class="view" id="view">
+
+<style>
+.hero{position:relative;border-radius:16px;overflow:hidden;min-height:clamp(360px,52vh,520px);display:flex;align-items:flex-end;background:#1a0d08}
+.hero svg.art{position:absolute;inset:0;width:100%;height:100%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,6,4,.92) 0%,rgba(10,6,4,.55) 45%,transparent 75%),linear-gradient(0deg,rgba(10,6,4,.8),transparent 50%)}
+.hero .copy{position:relative;padding:clamp(20px,4vw,48px);max-width:560px}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:99px;margin-bottom:14px}
+.hero h1{font-size:clamp(36px,6vw,64px);letter-spacing:.01em}
+.hero p{color:#e4dcd6;margin:12px 0 22px;max-width:46ch}
+.buy{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.price{font-size:22px;font-weight:700;white-space:nowrap}
+.price small{font-size:13px;color:var(--mute);font-weight:500;margin-left:6px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;margin-top:32px}
+.shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.shots svg{flex:none;width:min(320px,80%);aspect-ratio:16/9;border-radius:10px;scroll-snap-align:start}
+.sec h2{font-size:22px;margin:0 0 14px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}
+.feat div{background:var(--card);border-radius:10px;padding:16px}
+.feat b{display:block;margin-bottom:4px}
+.feat span{color:var(--mute);font-size:14px}
+.side{background:var(--card);border-radius:14px;padding:20px;align-self:start;position:sticky;top:0}
+.side dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:18px 0 0;font-size:14px}
+.side dt{color:var(--mute)}.side dd{margin:0;text-align:right}
+.side .btn{width:100%;margin-top:10px}
+.req{margin-top:28px}
+.req table{width:100%;border-collapse:collapse;font-size:14px}
+.req th,.req td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+.req th{color:var(--mute);font-weight:500}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}.side{position:static}}
+</style>
+<section class="page on" id="p-store">
+  <div class="hero">
+    <svg class="art" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f22"/><stop offset=".55" stop-color="#b8401c"/><stop offset="1" stop-color="#ffb057"/></linearGradient>
+        <radialGradient id="sun" cx=".7" cy=".62" r=".35"><stop offset="0" stop-color="#fff2c4"/><stop offset=".3" stop-color="#ffb057" stop-opacity=".8"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient>
+        <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b2230"/><stop offset="1" stop-color="#2a0f1a"/></linearGradient>
+        <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1018"/><stop offset="1" stop-color="#120609"/></linearGradient>
+      </defs>
+      <rect width="1200" height="520" fill="url(#sky)"/>
+      <rect width="1200" height="520" fill="url(#sun)"/>
+      <path d="M0 330 L140 240 L260 300 L400 190 L520 280 L640 210 L760 290 L880 170 L1000 260 L1200 200 V520 H0Z" fill="url(#m1)" opacity=".85"/>
+      <path d="M760 520 L820 300 L850 290 L880 160 L900 150 L915 165 L935 290 L965 300 L1010 520Z" fill="#160709"/>
+      <path d="M893 150 L900 60 L907 150Z" fill="#ffd27a"/>
+      <circle cx="900" cy="58" r="14" fill="#fff2c4" opacity=".9"/>
+      <path d="M0 420 L120 360 L230 400 L360 330 L470 390 L600 350 L720 420 L1200 380 V520 H0Z" fill="url(#m2)"/>
+      <g fill="#ffcf8a"><circle cx="300" cy="200" r="2"/><circle cx="520" cy="150" r="1.6"/><circle cx="640" cy="260" r="2.4"/><circle cx="1050" cy="140" r="1.8"/><circle cx="1110" cy="300" r="2.2"/><circle cx="700" cy="120" r="1.4"/></g>
+      <g transform="translate(560 330)"><path d="M0 0 L14 -40 L28 0 L22 70 L6 70Z" fill="#0c0405"/><circle cx="14" cy="-48" r="9" fill="#0c0405"/><path d="M26 -20 L70 -90" stroke="#ff7a2f" stroke-width="4" stroke-linecap="round"/><circle cx="70" cy="-90" r="6" fill="#ffd27a"/></g>
+    </svg>
+    <div class="shade"></div>
+    <div class="copy">
+      <span class="tag" id="gGenre"></span>
+      <h1 id="gTitle"></h1>
+      <p id="gBlurb"></p>
+      <div class="buy">
+        <div class="price" id="gPrice"></div>
+        <span id="buyArea"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="sec">
+      <h2>Screenshots</h2>
+      <div class="shots" id="shots" tabindex="0" aria-label="Screenshots"></div>
+      <div class="feat" id="feat"></div>
+      <div class="req">
+        <h2>System requirements</h2>
+        <table><thead><tr><th></th><th>Minimum</th><th>Recommended</th></tr></thead><tbody id="req"></tbody></table>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="price" id="sPrice"></div>
+      <div id="sideBuy"></div>
+      <button class="btn sec" id="wishBtn">Add to wishlist</button>
+      <dl id="meta"></dl>
+    </aside>
+  </div>
+</section>
+
+<style>
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px;margin-top:20px}
+.tile{background:var(--card);border-radius:12px;overflow:hidden}
+.tile svg{display:block;width:100%;aspect-ratio:3/4}
+.tile .b{padding:12px 14px 14px}
+.tile .b b{display:block;margin-bottom:8px}
+.tile .btn{width:100%}
+.bar{height:6px;background:#33333d;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .2s}
+.empty{background:var(--card);border-radius:14px;padding:40px;text-align:center;color:var(--mute);margin-top:20px}
+.empty .btn{margin-top:16px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.head h1{font-size:34px}
+.muted{color:var(--mute);font-size:14px}
+</style>
+<section class="page" id="p-library">
+  <div class="head"><h1>Library</h1><span class="muted" id="libCount"></span></div>
+  <div id="libBody"></div>
+</section>
+
+<style>
+.ehero{border-radius:16px;padding:clamp(22px,4vw,44px);background:radial-gradient(circle at 85% 30%,#1d3f8a 0,transparent 45%),linear-gradient(135deg,#0d1530,#101014 70%);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.ehero h1{font-size:clamp(32px,5vw,52px)}
+.ehero p{color:#c9d3ee;max-width:48ch}
+.ver{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+select{font:16px Inter;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;height:44px;padding:0 12px}
+.cube{width:100%;max-width:260px;justify-self:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:28px}
+.panel{background:var(--card);border-radius:14px;padding:20px}
+.panel h3{font-size:18px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row .ic{width:40px;height:40px;border-radius:8px;flex:none}
+.row div{flex:1}
+.row small{display:block;color:var(--mute)}
+.row .btn{min-height:36px;padding:0 14px;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+@media(max-width:700px){.ehero{grid-template-columns:1fr}.cube{max-width:160px}}
+</style>
+<section class="page" id="p-engine">
+  <div class="ehero">
+    <div>
+      <h1 id="eTitle"></h1>
+      <p id="eBlurb"></p>
+      <div class="ver">
+        <select id="eVer" aria-label="Engine version"></select>
+        <span id="eAction"></span>
+      </div>
+      <div class="bar" id="eBar" hidden><i></i></div>
+      <div class="muted" id="eStat"></div>
+    </div>
+    <svg class="cube" viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M100 20 L170 60 L100 100 L30 60Z" fill="#5d8bff"/>
+      <path d="M30 60 L100 100 L100 180 L30 140Z" fill="#2b55c9"/>
+      <path d="M170 60 L100 100 L100 180 L170 140Z" fill="#1a3a96"/>
+      <path d="M100 20 L170 60 L100 100 L30 60Z" fill="none" stroke="#a9c3ff" stroke-width="1.5"/>
+      <path d="M78 74 L100 62 L122 74 L100 86Z" fill="#fff" opacity=".85"/>
+    </svg>
+  </div>
+  <div class="cols">
+    <div class="panel"><h3>My projects</h3><div id="proj"></div><button class="btn sec" id="newProj" style="width:100%;margin-top:12px">New project</button></div>
+    <div class="panel"><h3>Installed versions</h3><div id="vers"></div></div>
+    <div class="panel"><h3>Learn</h3><div id="learn"></div></div>
+  </div>
+</section>
+
+<section class="page" id="p-downloads">
+  <div class="head"><h1>Downloads</h1></div>
+  <div id="dlBody"></div>
+</section>
+
+<style>
+.set{max-width:640px;margin-top:20px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.opt small{display:block;color:var(--mute)}
+.sw{width:46px;height:26px;border-radius:99px;background:#3a3a45;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:var(--blue)}.sw[aria-checked=true]::after{left:23px}
+</style>
+<section class="page" id="p-settings">
+  <div class="head"><h1>Settings</h1></div>
+  <div class="set" id="setBody"></div>
+</section>
+
+  </main>
+</div>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.box{background:#18181d;border:1px solid var(--line);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto}
+.box header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.box header h2{font-size:20px}
+.x{width:44px;height:44px;border-radius:8px;font-size:22px;color:var(--mute)}.x:hover{background:#25252d}
+.box .in{padding:22px}
+.item{display:flex;gap:14px;align-items:center}
+.item svg{width:72px;height:96px;border-radius:8px;flex:none}
+.sum{margin-top:20px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;padding:6px 0}
+.sum .tot{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-weight:700;font-size:18px}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.pay button{border:1px solid var(--line);border-radius:10px;min-height:52px;font-weight:600}
+.pay button.on{border-color:var(--blue);background:rgba(43,127,255,.12)}
+.box .btn.pri{width:100%;margin-top:20px;min-height:50px;font-size:16px}
+.demo{font-size:13px;color:var(--mute);margin-top:12px;text-align:center}
+.done{text-align:center;padding:10px 0}
+.done svg{width:64px;height:64px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#262630;border:1px solid var(--line);padding:12px 18px;border-radius:10px;transition:transform .25s;z-index:20;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+@media(max-width:760px){.toast{bottom:90px}}
+</style>
+<div class="modal" id="checkout" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+  <div class="box">
+    <header><h2 id="coTitle">Checkout</h2><button class="x" data-close aria-label="Close">×</button></header>
+    <div class="in" id="coBody"></div>
+  </div>
+</div>
+<style>
+.user{position:relative}
+.av{border:0;color:#fff;cursor:pointer}
+.acct{position:absolute;right:0;top:46px;background:#1d1d24;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:240px;z-index:9;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.acct b{display:block}.acct small{color:var(--mute);display:block;margin-bottom:12px;word-break:break-all}
+.acct .btn{width:100%}
+.login{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:16px;background:radial-gradient(60% 60% at 75% 30%,rgba(255,122,47,.25),transparent 70%),radial-gradient(50% 50% at 15% 90%,rgba(43,127,255,.18),transparent 70%),#0c0c10;overflow:auto}
+.login.on{display:grid}
+.lbox{width:min(420px,100%);background:#17171d;border:1px solid var(--line);border-radius:18px;padding:30px}
+.lbox .brand{justify-content:center;padding:0 0 14px}
+.lbox h1{font-size:26px;text-align:center;margin-bottom:4px}
+.lbox .sub{color:var(--mute);text-align:center;margin:0 0 20px;font-size:14px}
+.ltabs{display:grid;grid-template-columns:1fr 1fr;background:#0f0f14;border-radius:10px;padding:4px;margin-bottom:18px}
+.ltabs button{min-height:40px;border-radius:8px;font-weight:600;color:var(--mute)}
+.ltabs button.on{background:#2a2a33;color:var(--ink)}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;color:var(--mute);margin-bottom:5px}
+.fld input{width:100%;height:46px;border-radius:9px;border:1px solid var(--line);background:#0f0f14;color:var(--ink);font:16px Inter;padding:0 14px;outline:none}
+.fld input:focus{border-color:var(--blue)}
+.lbox .btn{width:100%}
+.gbtn{background:#fff;color:#1f1f1f;margin-bottom:14px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:4px 0 14px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.lerr{color:#ff8a7a;font-size:14px;min-height:1.4em;margin:6px 0}
+.lok{color:var(--ok)}
+.link{color:var(--blueH);font-size:14px;text-decoration:underline;padding:6px 0}
+.lfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
+.warn{background:#2a1d10;border:1px solid #5a3a14;color:#ffcf99;border-radius:10px;padding:12px;font-size:13px;margin-bottom:14px}
+</style>
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="lTitle">
+  <div class="lbox" id="lbox"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ====== EDIT HERE: your game & engine ====== */
+const CFG={
+  launcher:"VENTA",
+  game:{id:"ember",title:"FIVE O'CLOCK",genre:"Action RPG",price:33,currency:"USD",
+    blurb:"Climb the burning spire, master fire-forged weapons and reclaim a world swallowed by ash. A hand-crafted action RPG built on KILL ENGINE.",
+    developer:"Your Studio",publisher:"Your Studio",release:"Dec 2026",size:"18.4 GB",platform:"Windows",
+    features:[["Fire-forged combat","Chain blade and flame into fast combos."],["Living world","Day/night ash storms change every zone."],["40+ hours","Main story, side hunts and a New Game+."],["Controller ready","Full gamepad and remappable keys."]],
+    req:[["OS","Windows 10 64-bit","Windows 11 64-bit"],["CPU","Intel i5-8400 / Ryzen 5 2600","Intel i7-10700 / Ryzen 7 3700X"],["Memory","8 GB RAM","16 GB RAM"],["GPU","GTX 1060 6GB / RX 580","RTX 3060 / RX 6700 XT"],["Storage","20 GB SSD","20 GB NVMe SSD"]]},
+  engine:{name:"KILL ENGINE",versions:["5.2.1","5.1.4","5.0.9"],size:"34.7 GB",
+    blurb:"The engine behind FIVE O'CLOCK. Free to download — build, iterate and ship your own worlds."},
+  // Paste your real payment link here (Stripe Payment Link, Paddle, Lemon Squeezy…). Empty = demo checkout.
+  checkoutUrl:""
+};
+/* =========================================== */
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:CFG.game.currency}).format(n);
+const store={get(k,d){try{const v=localStorage.getItem("kl_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("kl_"+k,JSON.stringify(v))}catch(e){}}};
+const S={owned:store.get("owned",false),gameState:store.get("gs","none"),engVers:store.get("ev",[]),wish:store.get("wish",false),
+  proj:store.get("proj",[{n:"FiveOClock_Main",v:"5.2.1",d:"Edited today"},{n:"Prototype_Arena",v:"5.1.4",d:"Edited 3 days ago"}]),
+  opts:store.get("opts",{auto:true,tray:true,overlay:false,offline:false}),dl:null,edl:null};
+const save=()=>{store.set("owned",S.owned);store.set("gs",S.gameState);store.set("ev",S.engVers);store.set("wish",S.wish);store.set("proj",S.proj);store.set("opts",S.opts)};
+const G=CFG.game;
+
+/* ---- desktop bridge (Electron). In a plain browser API is null and the launcher runs as a demo. ---- */
+const API=window.venta||null;
+const DESK={game:{found:false,path:"",canDownload:false},engine:{found:false,path:"",canDownload:false},launcher:{},online:false,library:""};
+async function refreshDesk(check){
+  if(!API)return;
+  const st=check?await API.checkUpdates():await API.status();
+  Object.assign(DESK.game,st.game);Object.assign(DESK.engine,st.engine);
+  DESK.launcher=st.launcher;DESK.online=st.online;DESK.library=st.library;DESK.err=st.manifestError;
+  if(st.checkoutUrl)CFG.checkoutUrl=st.checkoutUrl;
+  if(DESK.game.size)G.size=DESK.game.size;
+  if(DESK.engine.size)CFG.engine.size=DESK.engine.size;
+  if(DESK.game.found&&!AUTH.configured)S.owned=true;
+  if(!S.dl)S.gameState=DESK.game.found?"installed":"none";
+  if(!S.edl)S.engVers=DESK.engine.found?[DESK.engine.installedVersion||CFG.engine.versions[0]]:[];
+  save();renderAll();
+  // automatic updates (Settings toggle): update once per new version when nothing is running
+  if(S.opts.auto)for(const k of ["game","engine"]){const D=DESK[k];
+    if(D.updateAvailable&&!D.running&&!(k==="game"?S.dl:S.edl)&&refreshDesk.tried[k]!==D.latestVersion){refreshDesk.tried[k]=D.latestVersion;deskInstall(k)}}
+}
+refreshDesk.tried={};
+async function deskLaunch(kind){
+  const name=kind==="game"?G.title:CFG.engine.name;
+  const r=await API.launch(kind);
+  if(r.ok)return toast(`Launching ${name}…`);
+  if(r.error==="already-running")return toast(`${name} is already running`);
+  if(r.error==="installing")return toast(`${name} is being installed`);
+  if(r.error==="not-found")return toast(`${name} is not installed — press Install`);
+  toast(`Could not start ${name}: ${r.error}`);
+}
+async function deskLocate(kind){const r=await API.locate(kind);if(r.ok)toast(`Saved location: ${r.path}`);await refreshDesk()}
+async function deskInstall(kind){
+  const D=DESK[kind],upd=D.found,name=kind==="game"?G.title:CFG.engine.name;
+  if(kind==="game"){S.gameState="downloading";S.dl={p:0,speed:0,phase:"download",upd}}
+  else S.edl={v:D.latestVersion||$("#eVer").value,p:0,phase:"download",upd};
+  renderAll();toast(`${upd?"Updating":"Installing"} ${name}…`);
+  const r=await API.install(kind);
+  if(kind==="game")S.dl=null;else S.edl=null;
+  toast(r.ok?`${name}${r.version?" v"+r.version:""} is ready`:r.error==="canceled"?"Canceled":`${upd?"Update":"Install"} failed: ${r.error}`);
+  await refreshDesk();
+}
+const verLine=k=>{const D=DESK[k];if(!API||!D.found)return"";return `v${D.installedVersion||"?"}${D.updateAvailable?` · <span style="color:var(--ember)">Update v${D.latestVersion} available</span>`:" · Up to date"}`};
+if(API){
+  API.onProgress(d=>{
+    const t=d.kind==="game"?S.dl:S.edl;if(!t)return;
+    t.phase=d.phase;
+    if(d.phase==="download"){t.p=d.total?d.got/d.total*100:0;t.speed=(d.speed||0)/1048576;t.got=d.got;t.total=d.total}
+    if(d.phase==="extract"||d.phase==="done")t.p=100;
+    renderLive();
+  });
+  API.onExit(d=>{if(d.error)toast(`Error: ${d.error}`)});
+  API.onRefresh(()=>refreshDesk());
+  window.addEventListener("focus",()=>refreshDesk());
+}
+const phaseText=t=>t.phase==="extract"?"Installing files…":t.phase==="done"?"Finishing…":`${t.p.toFixed(0)}%${t.total?` · ${(t.got/1073741824).toFixed(2)} / ${(t.total/1073741824).toFixed(2)} GB`:""}${t.speed?` · ${t.speed.toFixed(1)} MB/s`:""}`;
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
+
+function cover(h1,h2,label){return `<svg viewBox="0 0 300 400" aria-hidden="true"><defs><linearGradient id="c${h1}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h1} 60% 18%)"/><stop offset="1" stop-color="hsl(${h2} 85% 55%)"/></linearGradient></defs><rect width="300" height="400" fill="url(#c${h1})"/><path d="M0 300 L80 220 L150 270 L230 190 L300 250 V400 H0Z" fill="hsl(${h1} 50% 8%)" opacity=".9"/><path d="M140 400 L150 150 L160 400Z" fill="hsl(${h2} 100% 75%)" opacity=".7"/><text x="150" y="70" text-anchor="middle" font-family="Oxanium" font-weight="800" font-size="30" fill="#fff">${esc(label).toUpperCase()}</text></svg>`}
+
+function shot(i){const hs=[[18,30],[260,200],[10,45],[300,20]][i];return `<svg viewBox="0 0 320 180" aria-label="Screenshot ${i+1}" role="img"><defs><linearGradient id="s${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hs[0]} 60% 14%)"/><stop offset="1" stop-color="hsl(${hs[1]} 80% 50%)"/></linearGradient></defs><rect width="320" height="180" fill="url(#s${i})"/><path d="M0 ${120+i*8} Q80 ${90-i*6} 160 ${125} T320 ${110+i*5} V180 H0Z" fill="#0b0506" opacity=".85"/><circle cx="${60+i*60}" cy="${50+i*6}" r="${14+i*3}" fill="#ffd9a0" opacity=".55"/><rect x="${120+i*20}" y="100" width="10" height="28" fill="#0b0506"/></svg>`}
+
+/* ---- navigation ---- */
+function go(p){$$(".page").forEach(e=>e.classList.toggle("on",e.id==="p-"+p));$$(".nav").forEach(e=>e.classList.toggle("on",e.dataset.go===p));$("#view").scrollTop=0;if(location.hash!=="#"+p)history.replaceState(null,"","#"+p)}
+$$(".nav").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+const startHash=location.hash.slice(1);
+
+/* ---- store ---- */
+function renderStore(){
+  $("#gTitle").textContent=G.title;$("#gGenre").textContent=G.genre;$("#gBlurb").textContent=G.blurb;
+  const p=S.owned?`<span style="color:var(--ok)">In library</span>`:`${money(G.price)}<small>${G.currency}</small>`;
+  $("#gPrice").innerHTML=p;$("#sPrice").innerHTML=p;
+  const btn=S.owned?`<button class="btn sec" data-act="toLib">View in library</button>`:`<button class="btn pri" data-act="buy">Buy now</button>`;
+  $("#buyArea").innerHTML=btn;$("#sideBuy").innerHTML=btn;
+  $("#wishBtn").textContent=S.wish?"✓ On wishlist":"Add to wishlist";$("#wishBtn").hidden=S.owned;
+  $("#shots").innerHTML=[0,1,2,3].map(shot).join("");
+  $("#feat").innerHTML=G.features.map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("");
+  $("#req").innerHTML=G.req.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("");
+  $("#meta").innerHTML=[["Developer",G.developer],["Publisher",G.publisher],["Release",G.release],["Platform",G.platform],["Size",G.size]].map(m=>`<dt>${m[0]}</dt><dd>${esc(m[1])}</dd>`).join("");
+  $("#wallet").textContent=S.owned?"1 game owned":"";
+  $("#updBanner").innerHTML=API&&DESK.launcher.update?`<a class="btn pri" style="min-height:34px;padding:0 14px;font-size:13px;text-decoration:none" href="${esc(DESK.launcher.url)}" target="_blank" rel="noopener">VENTA ${esc(DESK.launcher.latest)} available</a>`:API&&(DESK.game.updateAvailable||DESK.engine.updateAvailable)?`<button class="btn sec" style="min-height:34px;padding:0 14px;font-size:13px" data-act="toLib">Updates available</button>`:"";
+}
+$("#wishBtn").addEventListener("click",()=>{S.wish=!S.wish;save();renderStore();toast(S.wish?"Added to wishlist":"Removed from wishlist")});
+
+/* ---- checkout ---- */
+let payM="card";
+function openCheckout(){
+  if(API&&AUTH.configured)return openRealCheckout();
+  const tax=0,tot=G.price+tax;
+  $("#coTitle").textContent="Checkout";
+  $("#coBody").innerHTML=`<div class="item">${cover(18,30,G.title)}<div><b>${esc(G.title)}</b><div class="muted">${esc(G.developer)} · Standard Edition</div></div></div>
+  <div class="sum"><div><span>Price</span><span>${money(G.price)}</span></div><div><span>Taxes</span><span class="muted">Calculated at payment</span></div><div class="tot"><span>Total</span><span>${money(tot)} ${G.currency}</span></div></div>
+  <div class="pay">${[["card","Credit card"],["paypal","PayPal"],["apple","Apple Pay"],["gpay","Google Pay"]].map(m=>`<button data-pay="${m[0]}" class="${m[0]===payM?"on":""}">${m[1]}</button>`).join("")}</div>
+  ${CFG.checkoutUrl?`<a class="btn pri" href="${esc(CFG.checkoutUrl)}" target="_blank" rel="noopener" style="width:100%;margin-top:20px;min-height:50px">Continue to secure payment</a><button class="btn sec" data-act="paid" style="width:100%;margin-top:10px">I've completed payment</button>`:`<button class="btn pri" data-act="place">Place order · ${money(tot)}</button><div class="demo">Demo checkout — no payment is taken. Connect a payment provider in CFG.checkoutUrl.</div>`}`;
+  $("#checkout").classList.add("on");setTimeout(()=>$("#checkout .x").focus(),30);
+}
+function closeCheckout(){$("#checkout").classList.remove("on")}
+/* ---- real payment (Paddle) ---- */
+let payPoll=null;
+function openRealCheckout(){
+  $("#coTitle").textContent="Checkout";
+  $("#coBody").innerHTML=`<div class="item">${cover(18,30,G.title)}<div><b>${esc(G.title)}</b><div class="muted">${esc(G.developer)} · Standard Edition</div></div></div>
+  <div class="sum"><div><span>Price</span><span>${money(G.price)}</span></div><div><span>Account</span><span class="muted" style="word-break:break-all">${esc(AUTH.email)}</span></div><div class="tot"><span>Total</span><span>${money(G.price)} ${G.currency}</span></div></div>
+  <button class="btn pri" data-act="payCard">Pay with card · ${money(G.price)}</button>
+  <div class="demo">You'll pay on Paddle's secure checkout in your browser. VENTA never sees your card details.</div>`;
+  $("#checkout").classList.add("on");
+}
+async function payCard(){
+  const b=$('[data-act="payCard"]');b.disabled=true;b.textContent="Opening secure payment…";
+  const r=await API.checkout("five-oclock");
+  if(!r.ok){b.disabled=false;b.textContent=`Pay with card · ${money(G.price)}`;
+    if(r.status===409){await refreshMe();closeCheckout();go("library");return toast("You already own this game")}
+    return toast(r.error)}
+  $("#coBody").innerHTML=`<div class="done"><div class="bar" style="margin:10px 0 18px"><i style="width:35%;animation:pulse 1.4s ease-in-out infinite alternate"></i></div><h2 style="margin:0 0 6px">Finish paying in your browser</h2><p class="muted">Enter your card in the secure checkout that just opened. This window updates by itself when the payment goes through.</p><button class="btn sec" data-act="payAgain" style="width:100%;margin-top:14px">Reopen payment page</button><button class="btn sec" data-close style="width:100%;margin-top:10px">Close</button></div>`;
+  waitForPayment();
+}
+function waitForPayment(){
+  clearInterval(payPoll);const until=Date.now()+30*60*1000;
+  payPoll=setInterval(async()=>{
+    if(Date.now()>until)return clearInterval(payPoll);
+    await refreshMe();
+    if(S.owned){clearInterval(payPoll);
+      $("#coTitle").textContent="Thank you!";
+      $("#coBody").innerHTML=`<div class="done"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#2fd27a"/><path d="M19 33l9 9 17-19" stroke="#06210f" stroke-width="5" fill="none" stroke-linecap="round"/></svg><h2 style="margin:14px 0 6px">${esc(G.title)} is yours</h2><p class="muted">Payment received · ${money(G.price)} ${G.currency}. A receipt is on its way to ${esc(AUTH.email)}.</p><button class="btn pri" data-act="installNow">Install now</button></div>`;
+      $("#checkout").classList.add("on");renderAll();}
+  },4000);
+}
+function placeOrder(){
+  const b=$('[data-act="place"]');b.disabled=true;b.textContent="Processing…";
+  setTimeout(()=>{S.owned=true;S.wish=false;save();
+    $("#coTitle").textContent="Thank you!";
+    $("#coBody").innerHTML=`<div class="done"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#2fd27a"/><path d="M19 33l9 9 17-19" stroke="#06210f" stroke-width="5" fill="none" stroke-linecap="round"/></svg><h2 style="margin:14px 0 6px">${esc(G.title)} is yours</h2><p class="muted">Order #VN-${Math.floor(100000+Math.random()*899999)} · ${money(G.price)} ${G.currency}</p><button class="btn pri" data-act="installNow">Install now</button><button class="btn sec" data-close style="width:100%;margin-top:10px">Keep browsing</button></div>`;
+    renderAll();
+  },1300);
+}
+$("#checkout").addEventListener("click",e=>{if(e.target.id==="checkout"||e.target.closest("[data-close]"))closeCheckout();const p=e.target.closest("[data-pay]");if(p){payM=p.dataset.pay;$$("[data-pay]").forEach(x=>x.classList.toggle("on",x===p))}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCheckout()});
+
+/* ---- library + game install ---- */
+function startGameDL(){if(S.gameState!=="none")return;S.gameState="downloading";S.dl={p:0,speed:0};tick();renderAll();toast(`Downloading ${G.title}`)}
+function tick(){
+  clearInterval(tick.t);
+  tick.t=setInterval(()=>{
+    if(S.gameState==="downloading"&&S.dl){S.dl.speed=40+Math.random()*30;S.dl.p=Math.min(100,S.dl.p+S.dl.speed/18);if(S.dl.p>=100){S.gameState="installed";S.dl=null;save();toast(`${G.title} is ready to play`)}}
+    if(S.edl){S.edl.p=Math.min(100,S.edl.p+3+Math.random()*3);if(S.edl.p>=100){S.engVers.push(S.edl.v);toast(`${CFG.engine.name} ${S.edl.v} installed`);S.edl=null;save()}}
+    if(!S.dl&&!S.edl)clearInterval(tick.t);
+    renderLive();
+  },400);
+}
+function gameBtn(){
+  if(API)return deskGameBtn();
+  if(S.gameState==="installed")return `<button class="btn okb" data-act="launch">▶ Launch</button>`;
+  if(S.gameState==="downloading")return `<button class="btn sec" disabled>Downloading…</button>`;
+  return `<button class="btn pri" data-act="install">Install</button>`;
+}
+function deskGameBtn(){
+  if(API&&S.gameState==="downloading")return `<button class="btn sec" data-act="cancel" data-k="game" style="width:100%">Cancel</button>`;
+  if(API&&S.gameState==="installed")return `<div style="display:flex;gap:8px"><button class="btn okb" data-act="launch" style="flex:1">▶ Launch</button>${DESK.game.updateAvailable?`<button class="btn pri" data-act="update" data-k="game" style="flex:1">Update</button>`:""}</div>`;
+  if(API)return DESK.game.canDownload?`<button class="btn pri" data-act="install" style="width:100%">Install</button>`:`<button class="btn sec" disabled style="width:100%">${DESK.online?"Not available yet":"Offline"}</button>`;
+  return `<button class="btn pri" data-act="install">Install</button>`;
+}
+function renderLib(){
+  const own=S.owned;
+  $("#libCount").textContent=`${own?1:0} game${own?"":"s"} · ${S.engVers.length} engine version${S.engVers.length===1?"":"s"}`;
+  if(!own){$("#libBody").innerHTML=`<div class="empty"><h2>Your library is empty</h2><p>Games you buy show up here, ready to install.</p><button class="btn pri" data-act="toStore">Go to store</button></div>`;return}
+  $("#libBody").innerHTML=`<div class="lib"><div class="tile">${cover(18,30,G.title)}<div class="b"><b>${esc(G.title)}</b><div class="bar" id="gBar" ${S.gameState==="downloading"?"":"hidden"}><i></i></div><div class="muted" id="gStat" style="margin-bottom:8px">${S.gameState==="installed"?(API?verLine("game"):"Installed · "+esc(G.size)):S.gameState==="none"?esc(G.size):""}</div><span id="gBtn">${gameBtn()}</span></div></div></div>`;
+  $("#qlist").innerHTML=S.gameState==="installed"?`<button class="nav" data-act="launch">▶ ${esc(G.title)}</button>`:"";
+}
+
+/* ---- engine ---- */
+function renderEngine(){
+  const E=CFG.engine;$("#eTitle").textContent=E.name;$("#eBlurb").textContent=E.blurb;
+  if(API&&DESK.engine.latestVersion&&!E.versions.includes(DESK.engine.latestVersion))E.versions.unshift(DESK.engine.latestVersion);
+  const sel=$("#eVer"),cur=sel.value||E.versions[0];
+  sel.innerHTML=E.versions.map(v=>`<option ${v===cur?"selected":""}>${v}</option>`).join("");
+  const v=sel.value,has=API?DESK.engine.found:S.engVers.includes(v);
+  $("#eAction").innerHTML=S.edl?`<button class="btn sec" disabled>Installing ${S.edl.v}…</button>`:has?`<button class="btn okb" data-act="eLaunch">▶ Launch ${v}</button>`:API?(DESK.engine.canDownload?`<button class="btn pri" data-act="eInstall">Install engine</button>`:`<button class="btn sec" disabled>${DESK.online?"Not available yet":"Offline"}</button>`):`<button class="btn pri" data-act="eInstall">Install engine</button>`;
+  if(API&&S.edl)$("#eAction").innerHTML=`<button class="btn sec" data-act="cancel" data-k="engine">Cancel</button>`;
+  if(API&&has&&!S.edl&&DESK.engine.updateAvailable)$("#eAction").innerHTML+=` <button class="btn pri" data-act="update" data-k="engine">Update to ${esc(DESK.engine.latestVersion)}</button>`;
+  $("#eBar").hidden=!S.edl;$("#eStat").innerHTML=S.edl?"":has?(API?verLine("engine"):"Installed"):"Free · "+esc(E.size);
+  $("#vers").innerHTML=S.engVers.length?S.engVers.map(x=>`<div class="row"><div class="ic" style="background:linear-gradient(135deg,#5d8bff,#1a3a96)"></div><div>${esc(E.name)} ${esc(x)}<small>${esc(E.size)}</small></div><button class="btn sec" data-act="eLaunchV" data-v="${esc(x)}">Launch</button></div>`).join(""):`<p class="muted">No versions installed yet.</p>`;
+  $("#proj").innerHTML=S.proj.map((p,i)=>`<div class="row"><div class="ic" style="background:hsl(${(i*70+18)%360} 70% 45%)"></div><div>${esc(p.n)}<small>${esc(p.v)} · ${esc(p.d)}</small></div><button class="btn sec" data-act="openProj" data-i="${i}">Open</button></div>`).join("");
+  $("#learn").innerHTML=[["Getting started","15 min · video"],["Blueprint scripting basics","Docs"],["Shipping to Windows","Guide"]].map(l=>`<div class="row"><div class="ic" style="background:#33333d"></div><div>${l[0]}<small>${l[1]}</small></div></div>`).join("");
+}
+$("#eVer").addEventListener("change",renderEngine);
+$("#newProj").addEventListener("click",()=>{const n="NewProject_"+(S.proj.length+1);S.proj.unshift({n,v:$("#eVer").value,d:"Created just now"});save();renderEngine();toast(`Created ${n}`)});
+
+/* ---- downloads ---- */
+function renderDL(){
+  const items=[];
+  if(S.gameState==="downloading")items.push(["g",G.title,G.size]);
+  if(S.edl)items.push(["e",CFG.engine.name+" "+S.edl.v,CFG.engine.size]);
+  $("#dlDot").style.display=items.length?"inline-block":"none";$("#dlDot").textContent=items.length;
+  $("#dlBody").innerHTML=items.length?`<div class="panel" style="margin-top:20px">${items.map(it=>`<div class="row"><div class="ic" style="background:${it[0]==="g"?"linear-gradient(135deg,#5b2230,#ff7a2f)":"linear-gradient(135deg,#5d8bff,#1a3a96)"}"></div><div>${esc(it[1])}<div class="bar" id="dl-${it[0]}"><i></i></div><small id="dls-${it[0]}"></small></div>${API?`<button class="btn sec" data-act="cancel" data-k="${it[0]==="g"?"game":"engine"}">Cancel</button>`:""}</div>`).join("")}</div>`:`<div class="empty">No active downloads.</div>`;
+}
+function renderLive(){
+  const gp=S.dl?S.dl.p:0;
+  const set=(sel,p)=>{const e=$(sel);if(e)e.querySelector("i").style.width=p+"%"};
+  set("#gBar",gp);set("#dl-g",gp);set("#eBar",S.edl?S.edl.p:0);set("#dl-e",S.edl?S.edl.p:0);
+  const gs=$("#gStat"),dgs=$("#dls-g"),des=$("#dls-e");
+  if(S.dl){const t=API?phaseText(S.dl):`${gp.toFixed(0)}% · ${S.dl.speed.toFixed(0)} MB/s`;if(gs)gs.textContent=t;if(dgs)dgs.textContent=t}
+  if(S.edl){const t=API?phaseText(S.edl):`${S.edl.p.toFixed(0)}%`;$("#eStat").textContent=(S.edl.upd?"Updating… ":"Installing… ")+t;if(des)des.textContent=t}
+  if((!S.dl&&S.gameState!=="downloading")||!S.edl){if(renderLive.lastG!==S.gameState||renderLive.lastE!==!!S.edl){renderLive.lastG=S.gameState;renderLive.lastE=!!S.edl;renderAll()}}
+}
+
+/* ---- settings ---- */
+function renderSet(){
+  const L=[["auto","Automatic updates","Keep games and engine versions up to date"],["tray","Minimize to tray","Keep running in the background when closed"],["overlay","In-game overlay","Show friends and notifications while playing"],["offline","Offline mode","Play installed games without a connection"]];
+  const loc=API?`<div class="opt"><div>VENTA ${esc(DESK.launcher.version||"")}<small>${DESK.online?(DESK.launcher.update?`<span style="color:var(--ember)">Version ${esc(DESK.launcher.latest)} is available</span>`:"Launcher is up to date"):"Can't reach update server"+(DESK.err?": "+esc(DESK.err):"")}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap">${DESK.launcher.update?`<a class="btn pri" href="${esc(DESK.launcher.url)}" target="_blank" rel="noopener">Download update</a>`:""}<button class="btn sec" data-act="checkUpd">Check for updates</button></div></div>
+  <div class="opt"><div>Library folder<small style="word-break:break-all">${esc(DESK.library)}</small></div><button class="btn sec" data-act="library">Change…</button></div>`+[["game",G.title],["engine",CFG.engine.name]].map(k=>{const D=DESK[k[0]];return `<div class="opt"><div>${esc(k[1])}<small style="word-break:break-all">${D.found?verLine(k[0])+" · "+esc(D.path):"Not installed"}</small></div><div style="display:flex;gap:8px;flex:none">${D.found?`<button class="btn sec" data-act="folder" data-k="${k[0]}">Open folder</button><button class="btn sec" data-act="uninstall" data-k="${k[0]}">Uninstall</button>`:`<button class="btn sec" data-act="locate" data-k="${k[0]}">Locate…</button>`}</div></div>`}).join(""):"";
+  $("#setBody").innerHTML=loc+L.map(o=>`<div class="opt"><div>${o[1]}<small>${o[2]}</small></div><button class="sw" role="switch" aria-label="${o[1]}" aria-checked="${!!S.opts[o[0]]}" data-opt="${o[0]}"></button></div>`).join("")+`${API?"":`<div class="opt"><div>Reset demo<small>Remove purchase and installs from this browser</small></div><button class="btn sec" data-act="reset">Reset</button></div>`}`;
+}
+
+/* ---- actions ---- */
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-opt]");if(o){S.opts[o.dataset.opt]=!S.opts[o.dataset.opt];save();renderSet();return}
+  const a=e.target.closest("[data-act]");if(!a)return;
+  switch(a.dataset.act){
+    case "buy":openCheckout();break;
+    case "payCard":case "payAgain":payCard();break;
+    case "signOut":signOut();break;
+    case "place":placeOrder();break;
+    case "installNow":closeCheckout();startGameDL();go("library");break;
+    case "install":API?deskInstall("game"):startGameDL();break;
+    case "locate":deskLocate(a.dataset.k);break;
+    case "update":deskInstall(a.dataset.k);break;
+    case "cancel":API.cancel(a.dataset.k);break;
+    case "uninstall":API.uninstall(a.dataset.k).then(r=>{if(r.ok)toast("Uninstalled");else if(r.error)toast(r.error);refreshDesk()});break;
+    case "library":API.chooseLibrary().then(()=>refreshDesk());break;
+    case "checkUpd":toast("Checking for updates…");refreshDesk(true).then(()=>toast(DESK.online?((DESK.game.updateAvailable||DESK.engine.updateAvailable||DESK.launcher.update)?"Updates available":"Everything is up to date"):"Can't reach update server"));break;
+    case "paid":S.owned=true;save();closeCheckout();renderAll();go("library");toast(`${G.title} added to your library`);break;
+    case "folder":API.openFolder(a.dataset.k);break;
+    case "toLib":go("library");break;
+    case "toStore":go("store");break;
+    case "launch":API?deskLaunch("game"):toast(`Launching ${G.title}…`);break;
+    case "eInstall":if(API){deskInstall("engine");break}if(!S.edl){S.edl={v:$("#eVer").value,p:0};tick();renderAll();toast(`Installing ${CFG.engine.name} ${S.edl.v}`)}break;
+    case "eLaunch":API?deskLaunch("engine"):toast(`Starting ${CFG.engine.name} ${$("#eVer").value}…`);break;
+    case "eLaunchV":API?deskLaunch("engine"):toast(`Starting ${CFG.engine.name} ${a.dataset.v}…`);break;
+    case "openProj":{const p=S.proj[+a.dataset.i];if(API&&S.engVers.length){deskLaunch("engine");break}toast(S.engVers.includes(p.v)?`Opening ${p.n}…`:`Install ${CFG.engine.name} ${p.v} to open ${p.n}`);break}
+    case "reset":Object.assign(S,{owned:false,gameState:"none",engVers:[],wish:false,dl:null,edl:null});save();renderAll();toast("Demo reset");break;
+  }
+});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){go("store");toast(e.target.value.trim()?`1 result for “${e.target.value.trim()}”`:"Showing all games")}});
+
+function renderAll(){if(!API&&S.gameState==="downloading"&&!S.dl){S.dl={p:0,speed:0};tick()}renderStore();renderLib();renderEngine();renderDL();renderSet();renderLive.lastG=S.gameState;renderLive.lastE=!!S.edl;renderLive()}
+/* ---- accounts ---- */
+const AUTH={configured:false,signedIn:false,email:"",name:""};
+let lMode="in";
+function showLogin(msg){
+  const c=AUTH.configured,up=lMode==="up";
+  $("#lbox").innerHTML=`<div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h24v18l-12 6-12-6z" fill="#f5f5f7"/><path d="M10 9l6 12 6-12" stroke="#17171d" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><b>VENTA</b></div>
+  <h1 id="lTitle">${up?"Create your account":"Welcome back"}</h1><p class="sub">${up?"One account for FIVE O'CLOCK and KILL ENGINE.":"Sign in to play and build."}</p>
+  ${c?"":`<div class="warn">Accounts aren't connected yet: add your Firebase key and website address to config.json.</div>`}
+  <button class="btn gbtn" data-l="google" ${c?"":"disabled"}><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+  <div class="or">or with email</div>
+  <div class="ltabs"><button data-l="in" class="${up?"":"on"}">Sign in</button><button data-l="up" class="${up?"on":""}">Create account</button></div>
+  <form id="lform" novalidate>
+    ${up?`<label class="fld"><span>Name</span><input id="lName" autocomplete="name" maxlength="60"></label>`:""}
+    <label class="fld"><span>Email</span><input id="lEmail" type="email" autocomplete="email" required></label>
+    <label class="fld"><span>Password</span><input id="lPass" type="password" autocomplete="${up?"new-password":"current-password"}" minlength="6" required></label>
+    <div class="lerr" id="lErr" role="alert">${msg?esc(msg):""}</div>
+    <button class="btn pri" type="submit" ${c?"":"disabled"}>${up?"Create account":"Sign in"}</button>
+  </form>
+  <div class="lfoot">${up?"":`<button class="link" data-l="reset">Forgot password?</button>`}${c?"":`<button class="link" data-l="skip">Continue without account (setup)</button>`}</div>`;
+  $("#login").classList.add("on");
+  setTimeout(()=>{const e=$(up?"#lName":"#lEmail");if(e)e.focus()},30);
+}
+function lErr(t,ok){const e=$("#lErr");if(e){e.textContent=t;e.classList.toggle("lok",!!ok)}}
+async function afterSignIn(r){
+  Object.assign(AUTH,{signedIn:true,email:r.email,name:r.name});
+  $("#login").classList.remove("on");
+  renderAccount();toast(`Signed in as ${r.email}`);
+  await refreshMe();renderAll();
+}
+async function refreshMe(){
+  if(!API||!AUTH.configured||!AUTH.signedIn)return;
+  const r=await API.me();
+  if(r.ok){S.owned=!!(r.owned||{})["five-oclock"];if(r.name)AUTH.name=r.name;save();renderAll()}
+  else if(r.status===401){AUTH.signedIn=false;showLogin("Your session expired. Sign in again.")}
+}
+function renderAccount(){
+  const n=(AUTH.name||AUTH.email||"P").trim();
+  $("#avBtn").textContent=n[0].toUpperCase();
+  $("#acct").innerHTML=AUTH.signedIn?`<b>${esc(AUTH.name||"Player")}</b><small>${esc(AUTH.email)}</small><button class="btn sec" data-act="signOut">Sign out</button>`:`<b>Not signed in</b><small>Setup mode</small>`;
+}
+async function signOut(){await API.auth.signOut();Object.assign(AUTH,{signedIn:false,email:"",name:""});S.owned=false;save();$("#acct").hidden=true;renderAll();showLogin()}
+$("#avBtn").addEventListener("click",e=>{e.stopPropagation();$("#acct").hidden=!$("#acct").hidden});
+document.addEventListener("click",e=>{if(!e.target.closest("#acct"))$("#acct").hidden=true});
+$("#login").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-l]");if(!b)return;
+  const k=b.dataset.l;
+  if(k==="in"||k==="up"){lMode=k;return showLogin()}
+  if(k==="skip"){$("#login").classList.remove("on");return}
+  if(k==="reset"){const em=$("#lEmail").value.trim();if(!em)return lErr("Type your email first, then press Forgot password.");
+    const r=await API.auth.reset(em);return lErr(r.ok?`Password reset link sent to ${em}`:r.error,r.ok)}
+  if(k==="google"){const r=await API.auth.google();
+    if(!r.ok)return lErr(r.error);
+    $("#lbox").innerHTML=`<div class="brand"><b>VENTA</b></div><h1 id="lTitle">Finish in your browser</h1><p class="sub">Sign in with Google on the page that just opened. VENTA continues by itself.</p><button class="btn sec" data-l="in">Back</button>`}
+});
+$("#login").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const em=$("#lEmail").value.trim(),pw=$("#lPass").value,nm=$("#lName")?$("#lName").value.trim():"";
+  if(!/^\S+@\S+\.\S+$/.test(em))return lErr("Enter a valid email.");
+  if(pw.length<6)return lErr("Password must be at least 6 characters.");
+  const btn=e.target.querySelector("button[type=submit]");btn.disabled=true;btn.textContent=lMode==="up"?"Creating account…":"Signing in…";
+  const r=lMode==="up"?await API.auth.signUp(em,pw,nm):await API.auth.signIn(em,pw);
+  if(r.ok)return afterSignIn(r);
+  btn.disabled=false;btn.textContent=lMode==="up"?"Create account":"Sign in";lErr(r.error);
+});
+async function initAuth(){
+  if(!API){renderAccount();return}
+  API.auth.onChange(r=>{if(r.ok)afterSignIn(r);else{lMode="in";showLogin(r.error)}});
+  const r=await API.auth.status();
+  AUTH.configured=!!r.configured;
+  if(r.signedIn){Object.assign(AUTH,{signedIn:true,email:r.email,name:r.name});renderAccount();refreshMe()}
+  else{renderAccount();showLogin()}
+  window.addEventListener("focus",()=>{if(AUTH.signedIn)refreshMe()});
+}
+
+document.title=CFG.launcher+" Launcher";
+if(API&&S.gameState==="downloading")S.gameState="none";
+renderAll();
+refreshDesk();
+initAuth();
+go(["store","library","engine","downloads","settings"].includes(startHash)?startHash:"store");
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if($("#p-"+h))go(h)});
+}
+</script>
+</body>
+</html>
