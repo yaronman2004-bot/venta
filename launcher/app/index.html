@@ -321,7 +321,7 @@ select{font:16px Inter;background:var(--card2);color:var(--ink);border:1px solid
 /* ====== EDIT HERE: your game & engine ====== */
 const CFG={
   launcher:"VENTA",
-  game:{id:"ember",title:"FIVE O'CLOCK",genre:"Action RPG",price:33,currency:"USD",
+  game:{id:"ember",available:false,title:"FIVE O'CLOCK",genre:"Action RPG",price:33,currency:"USD",
     blurb:"Climb the burning spire, master fire-forged weapons and reclaim a world swallowed by ash. A hand-crafted action RPG built on KILL ENGINE.",
     developer:"Your Studio",publisher:"Your Studio",release:"Dec 2026",size:"18.4 GB",platform:"Windows",
     features:[["Fire-forged combat","Chain blade and flame into fast combos."],["Living world","Day/night ash storms change every zone."],["40+ hours","Main story, side hunts and a New Game+."],["Controller ready","Full gamepad and remappable keys."]],
@@ -353,6 +353,7 @@ async function refreshDesk(check){
   DESK.launcher=st.launcher;DESK.online=st.online;DESK.library=st.library;DESK.err=st.manifestError;
   if(st.checkoutUrl)CFG.checkoutUrl=st.checkoutUrl;
   if(DESK.game.size)G.size=DESK.game.size;
+  G.available=!!st.game.available;
   if(DESK.engine.size)CFG.engine.size=DESK.engine.size;
   if(DESK.game.found&&!AUTH.configured)S.owned=true;
   if(!S.dl)S.gameState=DESK.game.found?"installed":"none";
@@ -414,7 +415,7 @@ function renderStore(){
   $("#gTitle").textContent=G.title;$("#gGenre").textContent=G.genre;$("#gBlurb").textContent=G.blurb;
   const p=S.owned?`<span style="color:var(--ok)">In library</span>`:`${money(G.price)}<small>${G.currency}</small>`;
   $("#gPrice").innerHTML=p;$("#sPrice").innerHTML=p;
-  const btn=S.owned?`<button class="btn sec" data-act="toLib">View in library</button>`:`<button class="btn pri" data-act="buy">Buy now</button>`;
+  const btn=S.owned?`<button class="btn sec" data-act="toLib">View in library</button>`:G.available===false?`<button class="btn sec" disabled title="Not available for purchase yet">UNAVAILABLE</button>`:`<button class="btn pri" data-act="buy">Buy now</button>`;
   $("#buyArea").innerHTML=btn;$("#sideBuy").innerHTML=btn;
   $("#wishBtn").textContent=S.wish?"✓ On wishlist":"Add to wishlist";$("#wishBtn").hidden=S.owned;
   $("#shots").innerHTML=[0,1,2,3].map(shot).join("");
@@ -560,7 +561,7 @@ document.addEventListener("click",e=>{
   const o=e.target.closest("[data-opt]");if(o){S.opts[o.dataset.opt]=!S.opts[o.dataset.opt];save();renderSet();return}
   const a=e.target.closest("[data-act]");if(!a)return;
   switch(a.dataset.act){
-    case "buy":openCheckout();break;
+    case "buy":if(G.available===false)break;openCheckout();break;
     case "payCard":case "payAgain":payCard();break;
     case "signOut":signOut();break;
     case "place":placeOrder();break;

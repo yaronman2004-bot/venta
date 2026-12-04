@@ -1,14 +1,15 @@
 {
   "launcher": {
-    "version": "1.0.1",
+    "version": "1.0.2",
     "url": "https://github.com/yaronman2004-bot/venta/releases/latest/download/VENTA-Setup.exe",
-    "notes": "Sign-in with Google and email"
+    "notes": "Store shows UNAVAILABLE until launch"
   },
   "game": {
     "version": "1.0.0",
     "url": "https://YOUR-SITE.com/downloads/FiveOClock-1.0.0.zip",
     "size": "18.4 GB",
-    "notes": "Launch version of FIVE O'CLOCK"
+    "notes": "Launch version of FIVE O'CLOCK",
+    "available": false
   },
   "engine": {
     "version": "5.2.1",

@@ -160,7 +160,8 @@ function status() {
       path: exe, dir: installDir(cfg, k), found, running: !!running[k], installing: !!jobs[k],
       installedVersion: installed, latestVersion: latest ? latest.version : "", notes: latest ? latest.notes || "" : "",
       size: latest ? latest.size || "" : "", canDownload: !!(latest && latest.url),
-      updateAvailable: !!(found && latest && latest.url && (!installed || newer(latest.version, installed)))
+      updateAvailable: !!(found && latest && latest.url && (!installed || newer(latest.version, installed))),
+      available: !!(latest && latest.available)
     };
   };
   const L = manifest && manifest.launcher;
