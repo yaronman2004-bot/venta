@@ -1,7 +1,7 @@
 {
-  "apiBase": "https://YOUR-SITE.netlify.app",
-  "firebaseApiKey": "YOUR_FIREBASE_API_KEY",
-  "manifestUrl": "https://YOUR-SITE.netlify.app/manifest.json",
+  "apiBase": "https://venta-games.netlify.app",
+  "firebaseApiKey": "AIzaSyCPKLAUdNiKZ7pbPjG7Ar3DCQCPtTiAWHE",
+  "manifestUrl": "https://venta-games.netlify.app/manifest.json",
   "launcherVersion": "1.0.0",
   "game": {
     "folder": "FIVE O'CLOCK",

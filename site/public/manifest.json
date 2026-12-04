@@ -1,8 +1,8 @@
 {
   "launcher": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "url": "https://github.com/yaronman2004-bot/venta/releases/latest/download/VENTA-Setup.exe",
-    "notes": "First release"
+    "notes": "Sign-in with Google and email"
   },
   "game": {
     "version": "1.0.0",
